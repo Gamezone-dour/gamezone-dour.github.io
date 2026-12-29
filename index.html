@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>Game Zone</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#12063a;color:#fff;font-family:system-ui,sans-serif;user-select:none;-webkit-user-select:none}
 canvas{display:block}
@@ -20,10 +21,16 @@ table{width:100%}td:last-child{text-align:left;color:#fde047}
 #msg{position:fixed;bottom:8px;right:8px;max-width:45%;font-size:13px;background:rgba(15,7,45,.9);padding:6px 10px;border-radius:8px}
 #nav{position:fixed;right:8px;bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
 #msg{bottom:calc(160px + env(safe-area-inset-bottom))}
+#top{align-items:center}
+#logo{font:40px/1.2 Lalezar,sans-serif;direction:ltr;white-space:nowrap;color:#fde047;text-shadow:2px 2px 0 #ec4899,4px 4px 0 #22d3ee;touch-action:none;-webkit-touch-callout:none}
+#card{top:76px}
+#admin{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:4;background:#15803d;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 22px;white-space:nowrap}
+#admin[hidden]{display:none}
 </style>
 </head>
 <body>
-<div id="top"><b>GAME ZONE</b><button id="open">📋 القايمة والأسوام</button></div>
+<div id="top"><div id="logo">GAME ZONE</div><button id="open">📋 القايمة والأسوام</button></div>
+<a id="admin" href="admin.html" hidden>🔐 صفحة المحل</a>
 <div id="msg">استنى شوية...</div>
 <div id="nav"><button data-x="0" data-z="11">🚪 المدخل</button><button data-x="-2.5" data-z="-6">🎮 البلايات</button><button data-x="3.2" data-z="1">🎱 البيار</button></div>
 <div id="card" hidden></div>
@@ -51,6 +58,16 @@ var URL_MAP="";
 var DATA=null,onData=function(){};
 function el(i){return document.getElementById(i)}
 if(URL_MAP){el("map").href=URL_MAP;el("map").hidden=false}
+var hold=0,hide=0;
+function stop(){clearTimeout(hold)}
+el("logo").onpointerdown=function(){
+  stop();hold=setTimeout(function(){
+    el("admin").hidden=false;clearTimeout(hide);
+    hide=setTimeout(function(){el("admin").hidden=true},10000);
+  },5000);
+};
+el("logo").onpointerup=el("logo").onpointercancel=el("logo").onpointerleave=stop;
+el("logo").oncontextmenu=function(e){e.preventDefault()};
 el("open").onclick=function(){el("panel").hidden=false};
 el("close").onclick=function(){el("panel").hidden=true};
 function load(){
@@ -243,4 +260,3 @@ requestAnimationFrame(frame);
 </script>
 </body>
 </html>
-
