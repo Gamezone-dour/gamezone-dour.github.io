@@ -31,6 +31,8 @@ button:disabled{opacity:.5}
 <div id="app" hidden>
 <button id="shop"></button>
 <div class="row"><button id="refresh">🔄 حدّث</button><button id="out">خروج</button></div>
+<div class="row"><input id="code" inputmode="numeric" placeholder="كود الهدية"><button id="check" class="green">✔ تثبّت</button></div>
+<div id="fid"></div>
 <div class="row"><button id="late" class="red"></button></div>
 <div id="list"></div>
 </div>
@@ -54,8 +56,9 @@ function send(q){
     }
     try{localStorage.setItem("gz_pass",pass)}catch(e){}
     el("login").hidden=true;el("app").hidden=false;
-    el("msg").textContent=d.error||"";
-    render(d);
+    el("msg").textContent=d.error||d.message||"";
+    if(d.message){el("code").value="";alert(d.message)}
+    render(d);fid(d);
   }).catch(function(){lock(false);el("msg").textContent="ما فماش كونكسيون. حدّث وثبّت قبل ما تعاود"});
 }
 
@@ -107,6 +110,26 @@ function render(d){
   }
 }
 
+function fid(d){
+  var box=el("fid");box.textContent="";
+  if(d.top){
+    var t=make("div","","card done");
+    t.appendChild(make("div","🏆 "+d.top.name+" أكثر واحد جا الجمعة اللي فاتت ("+d.top.days+" أيام)"));
+    var g=make("button","🎁 اعطيه كادو");
+    g.onclick=function(){var v=prompt("شنوّة الكادو؟","طرحين بلاش");if(v)send({action:"gift",gift:v})};
+    t.appendChild(g);box.appendChild(t);
+  }
+  (d.codes||[]).forEach(function(c){
+    var k=make("div","","card");
+    k.appendChild(make("div",c.name+" | "+c.gift+" | صالح حتى "+c.exp+(c.sent?" | تبعث ✅":"")));
+    var a=make("a","📲 ابعث الكود");
+    a.href="https://wa.me/216"+c.phone+"?text="+encodeURIComponent("مبروك "+c.name+"! ربحت: "+c.gift+" في Game Zone. الكود متاعك: "+c.code+" (صالح حتى "+c.exp+"). ورّيه لمولى المحل.");
+    a.target="_blank";a.rel="noopener";a.style.cssText="display:block;color:#fde047;font-weight:700;padding:10px 0";
+    a.onclick=function(){setTimeout(function(){send({action:"sent",code:c.code})},1000)};
+    k.appendChild(a);box.appendChild(k);
+  });
+}
+el("check").onclick=function(){var v=el("code").value.trim();if(v)send({action:"redeem",code:v})};
 el("enter").onclick=function(){pass=el("pass").value;el("pass").value="";if(pass)send({action:"list"})};
 el("late").onclick=function(){showLate=!showLate;if(data)render(data)};
 el("refresh").onclick=function(){send({action:"list"})};
