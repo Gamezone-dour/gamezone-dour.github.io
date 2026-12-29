@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Game Zone - المحل</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:480px;padding:12px;background:#12063a;color:#fff;font-family:system-ui,sans-serif}
+input,button{font:700 17px system-ui;border:0;border-radius:12px;padding:14px}
+input{width:100%;margin-bottom:8px}
+button{background:#7c3aed;color:#fff;width:100%}
+button:disabled{opacity:.5}
+.card{border:2px solid #7c3aed;border-radius:14px;padding:12px;margin-top:10px}
+.card.play{border-color:#fb7185}
+.card.done{border-color:#fde047}
+.row{display:flex;gap:8px;margin-top:8px}
+.green{background:#15803d}.red{background:#9f1239}
+#msg{min-height:24px;color:#fde047;margin:8px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h2>GAME ZONE</h2>
+<div id="login">
+<input id="pass" type="password" placeholder="كلمة السر">
+<button id="enter">دخول</button>
+</div>
+<div id="msg"></div>
+<div id="app" hidden>
+<button id="shop"></button>
+<div class="row"><button id="refresh">🔄 حدّث</button><button id="out">خروج</button></div>
+<div id="list"></div>
+</div>
+<script>
+var API="https://script.google.com/macros/s/AKfycbxfitcLDwM3ILMOfR583_Aj1hO2js7ouLzhrfdyp8rSc7uy6gv1TOa925hnLW9M8IfwUg/exec";
+var pass="",busy=false;
+try{pass=localStorage.getItem("gz_pass")||""}catch(e){}
+function el(i){return document.getElementById(i)}
+function make(tag,text,cls){var x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x}
+function lock(v){busy=v;Array.prototype.forEach.call(document.querySelectorAll("button"),function(b){b.disabled=v})}
+
+function send(q){
+  if(busy)return;
+  q.pass=pass;lock(true);el("msg").textContent="استنى...";
+  fetch(API,{method:"POST",body:JSON.stringify(q)}).then(function(r){return r.json()}).then(function(d){
+    lock(false);
+    if(!d.rows){
+      el("msg").textContent=d.error||"مشكل";
+      if(d.error==="كلمة السر غالطة")logout();
+      return;
+    }
+    try{localStorage.setItem("gz_pass",pass)}catch(e){}
+    el("login").hidden=true;el("app").hidden=false;
+    el("msg").textContent=d.error||"";
+    render(d);
+  }).catch(function(){lock(false);el("msg").textContent="ما فماش كونكسيون. حدّث وثبّت قبل ما تعاود"});
+}
+
+function logout(){
+  pass="";try{localStorage.removeItem("gz_pass")}catch(e){}
+  el("app").hidden=true;el("login").hidden=false;el("list").textContent="";
+}
+
+function render(d){
+  el("shop").textContent=d.open?"🟢 المحل محلول (انزل باش تسكّرو)":"🔒 المحل مسكّر (انزل باش تحلّو)";
+  el("shop").className=d.open?"green":"red";
+  el("shop").onclick=function(){if(confirm(d.open?"تسكّر المحل؟":"تحلّ المحل؟"))send({action:"shop"})};
+  var list=el("list");list.textContent="";
+  if(!d.rows.length)list.appendChild(make("p","ما فما حتى حريف توّا"));
+  d.rows.forEach(function(r){
+    var st=r.status;
+    var c=make("div","","card"+(st==="يلعب"?" play":st==="كمل"?" done":""));
+    c.appendChild(make("b",r.place));
+    c.appendChild(make("div",(r.name||"بلا إسم")+" | "+(Number(r.minutes)>0?"GTA "+r.minutes+" دقيقة":"أطراح: "+(r.rounds||1))+" | "+st));
+    var bar=make("div","","row");
+    function btn(label,cls,fn){var b=make("button",label,cls);b.onclick=fn;bar.appendChild(b)}
+    function act(a,extra){var q={action:a,row:r.row,id:r.id};for(var k in extra)q[k]=extra[k];send(q)}
+    if(st==="يستنى"){
+      btn("▶ يلعب","",function(){act("play")});
+      if(r.place.indexOf("Billard")!==0)btn("GTA","",function(){
+        var m=Number(prompt("قداش من دقيقة؟","30"));if(m>0)act("play",{minutes:m});
+      });
+      btn("مجاش","red",function(){if(confirm("مجاش؟"))act("absent")});
+    }
+    if(st==="يلعب")btn("✔ كمل","",function(){act("done")});
+    if(st==="كمل")btn("💰 خالص","green",function(){if(confirm("خلّص؟"))act("paid")});
+    c.appendChild(bar);list.appendChild(c);
+  });
+}
+
+el("enter").onclick=function(){pass=el("pass").value;el("pass").value="";if(pass)send({action:"list"})};
+el("refresh").onclick=function(){send({action:"list"})};
+el("out").onclick=function(){logout();el("msg").textContent=""};
+setInterval(function(){if(pass&&!el("app").hidden&&!document.hidden)send({action:"list"})},30000);
+if(pass)send({action:"list"});
+</script>
+</body>
+</html>
