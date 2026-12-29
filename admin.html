@@ -8,8 +8,8 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0 auto;max-width:480px;padding:12px;background:#12063a;color:#fff;font-family:system-ui,sans-serif}
-input,button{font:700 17px system-ui;border:0;border-radius:12px;padding:14px}
-input{width:100%;margin-bottom:8px}
+input,select,button{font:700 17px system-ui;border:0;border-radius:12px;padding:14px}
+input,select{width:100%;margin-bottom:8px}
 button{background:#7c3aed;color:#fff;width:100%}
 button:disabled{opacity:.5}
 .card{border:2px solid #7c3aed;border-radius:14px;padding:12px;margin-top:10px}
@@ -39,6 +39,14 @@ button:disabled{opacity:.5}
 <div class="row"><button id="refresh">🔄 حدّث</button><button id="out">خروج</button></div>
 <div class="row"><input id="code" inputmode="numeric" placeholder="كود الهدية"><button id="check" class="green">✔ تثبّت</button></div>
 <div class="row"><button id="spin">🎡 جاب صاحبو</button></div>
+<div class="row"><button id="plus" class="green">➕ زيد لاعب</button></div>
+<div id="form" class="card" hidden>
+<select id="aplace"><option value="">اختار البلاصة</option><option>Ps3</option><option>Ps4 ( poste 1 )</option><option>Ps4 ( poste 2 )</option><option>Ps4 ( poste 3 )</option><option>Ps5</option><option>Billard américain ( gris )</option><option>Billard américain ( vert )</option></select>
+<input id="arounds" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="قداش من طرح">
+<input id="aname" maxlength="30" placeholder="الإسم (موش إجباري)">
+<input id="aphone" inputmode="numeric" maxlength="8" placeholder="النومرو (موش إجباري)">
+<button id="add" class="green">✔ زيدو</button>
+</div>
 <div id="fid"></div>
 <div class="row"><button id="late" class="red"></button></div>
 <div id="list"></div>
@@ -66,6 +74,7 @@ function send(q){
     el("msg").textContent=d.error||d.message||"";
     if(d.message){el("code").value="";alert(d.message)}
     render(d);fid(d);
+    if(q.action==="add"&&!d.error){el("form").hidden=true;el("aplace").value=el("aname").value=el("aphone").value="";el("arounds").value="1"}
     if(d.spin)wheel(d.spin);
   }).catch(function(){lock(false);el("msg").textContent="ما فماش كونكسيون. حدّث وثبّت قبل ما تعاود"});
 }
@@ -155,6 +164,10 @@ function wheel(r){
   disc.style.transform="rotate("+(1800-(k*30+15))+"deg)";
   setTimeout(function(){el("result").textContent=r.win?"🎉 ربحت: "+r.prize:"حظ أوفر 🙂"},4100);
 }
+el("plus").onclick=function(){el("form").hidden=!el("form").hidden};
+el("add").onclick=function(){
+  send({action:"add",place:el("aplace").value,rounds:el("arounds").value,name:el("aname").value,phone:el("aphone").value.trim()});
+};
 el("wclose").onclick=function(){el("wheel").hidden=true};
 el("spin").onclick=function(){
   var a=prompt("نمرة الحريف اللي جاب صاحبو");if(!a)return;
