@@ -37,6 +37,10 @@ table{width:100%}td:last-child{text-align:left;color:#fde047}
 <div id="joy"><div id="knob"></div></div>
 <div id="panel" hidden>
 <button id="close">✖ رجوع</button>
+<h3>⭐ بطاقتي</h3>
+<input id="tel" inputmode="numeric" maxlength="8" placeholder="نمرتك (8 أرقام)" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:12px;border:0">
+<button id="see" style="width:100%;margin-top:8px">شوف نجومي</button>
+<div id="stars" style="font-size:26px;text-align:center"></div>
 <div id="list"></div>
 <h3>الأسوام</h3>
 <table>
@@ -83,6 +87,14 @@ function load(){
   }).catch(function(){el("msg").textContent="ما نجّمناش نحدّثو، نعاودو بعد شوية"});
 }
 load();setInterval(load,30000);
+el("see").onclick=function(){
+  var p=el("tel").value.trim();
+  if(!/^[2-9][0-9]{7}$/.test(p)){el("stars").textContent="نمرة غالطة";return}
+  el("stars").textContent="استنى...";
+  fetch(API+"?stars="+p).then(function(r){return r.json()}).then(function(d){
+    var n=d.stars;el("stars").textContent=typeof n==="number"?"⭐".repeat(n)+"☆".repeat(6-n):"مشكل، عاود";
+  }).catch(function(){el("stars").textContent="ما فماش كونكسيون"});
+};
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
