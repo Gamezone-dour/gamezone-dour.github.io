@@ -28,10 +28,17 @@ button:disabled{opacity:.5}
 <button id="enter">دخول</button>
 </div>
 <div id="msg"></div>
+<div id="wheel" hidden style="position:fixed;inset:0;z-index:5;background:#12063a;text-align:center;padding-top:60px">
+<div style="font-size:34px">▼</div>
+<div id="disc" style="width:260px;height:260px;margin:auto;border-radius:50%;border:6px solid #22d3ee;background:conic-gradient(#fde047 0 36deg,#7c3aed 36deg 72deg,#9f1239 72deg 108deg,#7c3aed 108deg 144deg,#9f1239 144deg 180deg,#7c3aed 180deg 216deg,#9f1239 216deg 252deg,#7c3aed 252deg 288deg,#9f1239 288deg 324deg,#7c3aed 324deg)"></div>
+<h2 id="result"></h2>
+<button id="wclose" style="width:60%">سكّر</button>
+</div>
 <div id="app" hidden>
 <button id="shop"></button>
 <div class="row"><button id="refresh">🔄 حدّث</button><button id="out">خروج</button></div>
 <div class="row"><input id="code" inputmode="numeric" placeholder="كود الهدية"><button id="check" class="green">✔ تثبّت</button></div>
+<div class="row"><button id="spin">🎡 جاب صاحبو</button></div>
 <div id="fid"></div>
 <div class="row"><button id="late" class="red"></button></div>
 <div id="list"></div>
@@ -59,6 +66,7 @@ function send(q){
     el("msg").textContent=d.error||d.message||"";
     if(d.message){el("code").value="";alert(d.message)}
     render(d);fid(d);
+    if(d.spin)wheel(d.spin);
   }).catch(function(){lock(false);el("msg").textContent="ما فماش كونكسيون. حدّث وثبّت قبل ما تعاود"});
 }
 
@@ -129,6 +137,20 @@ function fid(d){
     k.appendChild(a);box.appendChild(k);
   });
 }
+function wheel(r){
+  var disc=el("disc"),k=r.win?0:1+Math.floor(Math.random()*9);
+  el("wheel").hidden=false;el("result").textContent="";
+  disc.style.transition="none";disc.style.transform="rotate(0deg)";disc.offsetWidth;
+  disc.style.transition="transform 4s cubic-bezier(.15,.7,.2,1)";
+  disc.style.transform="rotate("+(1800-(k*36+18))+"deg)";
+  setTimeout(function(){el("result").textContent=r.win?"🎉 ربحت: "+r.prize:"حظ المرة الجاية 🙂"},4100);
+}
+el("wclose").onclick=function(){el("wheel").hidden=true};
+el("spin").onclick=function(){
+  var a=prompt("نمرة الحريف اللي جاب صاحبو");if(!a)return;
+  var b=prompt("نمرة الصاحب الجديد");if(!b)return;
+  send({action:"spin",from:a.trim(),friend:b.trim()});
+};
 el("check").onclick=function(){var v=el("code").value.trim();if(v)send({action:"redeem",code:v})};
 el("enter").onclick=function(){pass=el("pass").value;el("pass").value="";if(pass)send({action:"list"})};
 el("late").onclick=function(){showLate=!showLate;if(data)render(data)};
