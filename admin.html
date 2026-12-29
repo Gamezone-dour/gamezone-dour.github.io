@@ -33,7 +33,7 @@ button:disabled{opacity:.5}
 <div class="row"><button id="refresh">🔄 حدّث</button><button id="out">خروج</button></div>
 <div class="row"><button id="plus" class="green">➕ زيد لاعب</button></div>
 <div id="form" class="card" hidden>
-<select id="aplace"><option value="">اختار البلاصة</option><option>Ps3</option><option>Ps4 ( poste 1 )</option><option>Ps4 ( poste 2 )</option><option>Ps4 ( poste 3 )</option><option>Ps5</option><option>Billard américain ( gris )</option><option>Billard américain ( vert )</option></select>
+<select id="aplace"><option value="">اختار البلاصة</option><option>Ps3</option><option>Ps4 ( poste 1 )</option><option>Ps4 ( poste 2 )</option><option>Ps4 ( poste 3 )</option><option>Ps5</option></select>
 <input id="arounds" type="number" inputmode="numeric" min="1" max="20" value="1" aria-label="قداش من طرح">
 <input id="aname" maxlength="30" placeholder="الإسم (موش إجباري)">
 <input id="aphone" inputmode="numeric" maxlength="8" placeholder="النومرو (موش إجباري)">
@@ -87,7 +87,7 @@ function render(d){
     function act(a,extra){var q={action:a,row:r.row,id:r.id};for(var k in extra)q[k]=extra[k];send(q)}
     if(st==="يستنى"){
       btn("▶ يلعب","",function(){act("play")});
-      if(r.place.indexOf("Billard")!==0)btn("GTA","",function(){
+      btn("GTA","",function(){
         var m=Number(prompt("قداش من دقيقة؟","30"));if(m>0)act("play",{minutes:m});
       });
       btn("مجاش","red",function(){if(confirm("مجاش؟"))act("absent")});
@@ -107,7 +107,6 @@ function render(d){
     rows.forEach(card);
   }
   section("🎮 البلايات",d.rows.filter(function(r){return r.place.indexOf("Billard")!==0}));
-  section("🎱 البيار",d.rows.filter(function(r){return r.place.indexOf("Billard")===0}));
 }
 
 el("plus").onclick=function(){el("form").hidden=!el("form").hidden};

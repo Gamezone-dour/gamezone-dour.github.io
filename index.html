@@ -41,15 +41,13 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="top"><div id="logo">GAME ZONE</div><button id="open">📋 القايمة والأسوام</button></div>
 <a id="admin" href="admin.html" hidden>🔐 صفحة المحل</a>
 <div id="msg">استنى شوية...</div>
-<div id="nav"><button data-x="0" data-z="11">🚪 المدخل</button><button data-x="-2.5" data-z="-6">🎮 البلايات</button><button data-x="3.2" data-z="1">🎱 البيار</button></div>
+<div id="nav"><button data-x="0" data-z="11">🚪 المدخل</button><button data-x="-2.5" data-z="-6">🎮 البلايات</button></div>
 <div id="card" hidden></div>
 <div id="joy"><div id="knob"></div></div>
 <div id="panel" hidden>
 <button id="close">✖ رجوع</button>
-<h3>⭐ بطاقتي</h3>
+<h3>🔔 الإشعارات</h3>
 <input id="tel" inputmode="numeric" maxlength="8" placeholder="نمرتك (8 أرقام)" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:12px;border:0">
-<button id="see" style="width:100%;margin-top:8px">شوف نجومي</button>
-<div id="stars" style="font-size:26px;text-align:center"></div>
 <button id="notif" style="width:100%;margin-top:8px">🔔 فعّل الإشعارات</button>
 <div id="nmsg" style="text-align:center"></div>
 <div id="list"></div>
@@ -58,7 +56,6 @@ OneSignalDeferred.push(async function(OneSignal){
 <tr><td>PS3 (الطرح)</td><td>0.5 د</td></tr>
 <tr><td>PS4 (الطرح)</td><td>1 د</td></tr>
 <tr><td>PS5 (الطرح)</td><td>1.5 د</td></tr>
-<tr><td>البيار (الطرح)</td><td>1 د</td></tr>
 <tr><td>GTA 5 (30 دقيقة)</td><td>1 د</td></tr>
 <tr><td>GTA 6 (20 دقيقة)</td><td>1.5 د</td></tr>
 <tr><td>GTA 6 (30 دقيقة)</td><td>2.5 د</td></tr>
@@ -88,24 +85,17 @@ el("close").onclick=function(){el("panel").hidden=true};
 function load(){
   fetch(API).then(function(r){return r.json()}).then(function(d){
     DATA=d;
-    var free=d.places.filter(function(x){return x.free}).length;
-    el("msg").textContent=d.open?"الفارغة: "+free+" من "+d.places.length:"🔒 المحل مسكّر توّا";
+    var ps=d.places.filter(function(x){return x.name.indexOf("Billard")!==0});
+    var free=ps.filter(function(x){return x.free}).length;
+    el("msg").textContent=d.open?"الفارغة: "+free+" من "+ps.length:"🔒 المحل مسكّر توّا";
     el("msg").textContent+=" | تحديث "+new Date().toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
-    el("list").innerHTML=!d.open?"<p>🔒 المحل مسكّر توّا</p>":d.places.map(function(x){
+    el("list").innerHTML=!d.open?"<p>🔒 المحل مسكّر توّا</p>":ps.map(function(x){
       return "<p><b><bdi>"+x.name+"</bdi></b><br>"+(x.free?"🟢 متاحة":"🔴 يستناو: "+x.waiting+(x.time?"، تفرغ تقريبا "+x.time:""))+"</p>";
     }).join("");
     onData();
   }).catch(function(){el("msg").textContent="ما نجّمناش نحدّثو، نعاودو بعد شوية"});
 }
 load();setInterval(load,30000);
-el("see").onclick=function(){
-  var p=el("tel").value.trim();
-  if(!/^[2-9][0-9]{7}$/.test(p)){el("stars").textContent="نمرة غالطة";return}
-  el("stars").textContent="استنى...";
-  fetch(API+"?stars="+p).then(function(r){return r.json()}).then(function(d){
-    var n=d.stars;el("stars").textContent=typeof n==="number"?"⭐".repeat(n)+"☆".repeat(6-n):"مشكل، عاود";
-  }).catch(function(){el("stars").textContent="ما فماش كونكسيون"});
-};
 </script>
 <script>
 el("notif").onclick=async function(){
@@ -186,8 +176,6 @@ S.forEach(function(s){
     box(s.w,.25,s.d,0x78350f,0,.8,0,g);box(s.w-.25,.05,s.d-.25,s.b,0,.95,0,g);
     box(s.w-.6,.7,s.d-.6,0x451a03,0,.35,0,g);
     [0xffffff,0xdc2626,0xfde047,0x1d4ed8].forEach(function(c,i){box(.14,.14,.14,c,(i-1.5)*.3,1.05,(i%2)*.3-.15,g)});
-    var a=s.w/2+.5,p1=person(-a,0,0x06b6d4,-Math.PI/2,s.people),p2=person(a,0,0xec4899,Math.PI/2,s.people);
-    [p1,p2].forEach(function(p){box(.07,.07,1.3,0xfbbf24,.3,1,-.6,p)});
   }else{
     box(1.9,.5,.6,0x0f172a,0,.25,0,g);box(1.8,1.1,.1,0x020617,0,1.3,0,g);
     s.scr=canvasTex(160,96);
@@ -195,6 +183,7 @@ S.forEach(function(s){
     m.position.set(0,1.3,.06);g.add(m);
     person(-.5,1.5,0x06b6d4,0,s.people);person(.5,1.5,0xec4899,0,s.people);
   }
+  if(s.b)return;
   s.tag=canvasTex(256,80);
   var sp=new T.Sprite(new T.SpriteMaterial({map:s.tag.t}));
   sp.scale.set(2.2,.7,1);sp.position.set(s.x,2.7,s.z);scene.add(sp);
@@ -202,6 +191,7 @@ S.forEach(function(s){
 
 function tags(){
   S.forEach(function(s){
+    if(s.b)return;
     var g=s.tag.g,d=s.d_;
     if(!d){g.fillStyle="#334155";g.fillRect(0,0,256,80);g.fillStyle="#fff";g.textAlign="center";g.font="bold 30px system-ui";g.fillText(s.n,128,50);s.tag.t.needsUpdate=true;s.people.visible=false;return}
     g.fillStyle=d.free?"#14532d":"#9f1239";g.fillRect(0,0,256,80);
@@ -278,7 +268,7 @@ function frame(now){
     if(wait>=3&&!done){done=true;jx=jy=0;knob.style.transform="";id=null;location.href=pad.url}
   }
   near=null;var best=2.8;
-  if(!pad&&p.z<4)S.forEach(function(s){var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<best){best=d;near=s}});
+  if(!pad&&p.z<4)S.forEach(function(s){var d=Math.hypot(s.x-p.x,s.z-p.z);if(!s.b&&d<best){best=d;near=s}});
   var key=near?near.n:"";
   if(!pad&&key!==cardKey){
     cardKey=key;var c=document.getElementById("card");c.hidden=!near;
