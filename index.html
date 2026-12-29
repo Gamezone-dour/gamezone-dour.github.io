@@ -27,6 +27,15 @@ table{width:100%}td:last-child{text-align:left;color:#fde047}
 #admin{position:fixed;top:76px;left:50%;transform:translateX(-50%);z-index:4;background:#15803d;color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px 22px;white-space:nowrap}
 #admin[hidden]{display:none}
 </style>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+var OS=null;
+window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(OneSignal){
+  await OneSignal.init({appId:"cde87921-dae4-46ad-ab89-07d75bdf1f5e"});
+  OS=OneSignal;
+});
+</script>
 </head>
 <body>
 <div id="top"><div id="logo">GAME ZONE</div><button id="open">📋 القايمة والأسوام</button></div>
@@ -41,6 +50,8 @@ table{width:100%}td:last-child{text-align:left;color:#fde047}
 <input id="tel" inputmode="numeric" maxlength="8" placeholder="نمرتك (8 أرقام)" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:12px;border:0">
 <button id="see" style="width:100%;margin-top:8px">شوف نجومي</button>
 <div id="stars" style="font-size:26px;text-align:center"></div>
+<button id="notif" style="width:100%;margin-top:8px">🔔 فعّل الإشعارات</button>
+<div id="nmsg" style="text-align:center"></div>
 <div id="list"></div>
 <h3>الأسوام</h3>
 <table>
@@ -94,6 +105,21 @@ el("see").onclick=function(){
   fetch(API+"?stars="+p).then(function(r){return r.json()}).then(function(d){
     var n=d.stars;el("stars").textContent=typeof n==="number"?"⭐".repeat(n)+"☆".repeat(6-n):"مشكل، عاود";
   }).catch(function(){el("stars").textContent="ما فماش كونكسيون"});
+};
+</script>
+<script>
+el("notif").onclick=async function(){
+  var p=el("tel").value.trim(),m=el("nmsg");
+  if(!/^[2-9][0-9]{7}$/.test(p)){m.textContent="اكتب نومروك الفوق (8 أرقام)";return}
+  if(!OS){m.textContent="استنى شوية وعاود";return}
+  if(!OS.Notifications.isPushSupported()){m.textContent="التاليفون ولا المتصفّح هذا ما يقبلش الإشعارات";return}
+  try{
+    await OS.Notifications.requestPermission();
+    if(!OS.Notifications.permission){m.textContent="لازمك تقبل الإشعارات من إعدادات المتصفّح";return}
+    await OS.login("216"+p);
+    await OS.User.PushSubscription.optIn();
+    m.textContent="✅ الإشعارات تفعّلت";
+  }catch(e){m.textContent="ما خدمتش، عاود"}
 };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
