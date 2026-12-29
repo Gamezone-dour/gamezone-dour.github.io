@@ -5,48 +5,60 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game Zone Dour</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;padding:16px;font-family:system-ui,sans-serif;background:#0f1020;color:#fff}
+body{margin:0 auto;max-width:480px;padding:16px;font-family:system-ui,sans-serif;background:#0f1020;color:#fff}
 header{text-align:center;margin-bottom:16px}
 h1{margin:0;color:#a78bfa;direction:ltr}
 small{color:#9ca3af}
-main{max-width:480px;margin:auto}
-.card{background:#1b1d33;border-radius:14px;padding:14px;margin-bottom:10px;border-right:6px solid #22c55e}
+.box,.card{background:#1b1d33;border-radius:14px;padding:14px;margin-bottom:10px}
+.card{border-right:6px solid #22c55e}
 .busy{border-color:#ef4444}
-.name{font-weight:bold;font-size:18px}
-.state{margin-top:8px;color:#4ade80}
+.state{margin:6px 0;color:#4ade80}
 .busy .state{color:#f87171}
-.wait{margin-top:4px;color:#cbd5e1}
+#count{text-align:center;font-size:20px;font-weight:bold}
+table{width:100%;line-height:2}
+td:last-child{text-align:left}
+a{display:block;text-align:center;background:#7c3aed;color:#fff;text-decoration:none;border-radius:14px;padding:14px;margin-bottom:10px}
 </style>
 </head>
 <body>
 <header><h1>🎮 Game Zone</h1><small id="up">استنى شوية...</small></header>
+<div class="box" id="count">...</div>
 <main id="list"></main>
+<div class="box"><b>الأسوام</b>
+<table>
+<tr><td>PS3 (الطرح)</td><td>0.5 د</td></tr>
+<tr><td>PS4 (الطرح)</td><td>1 د</td></tr>
+<tr><td>PS5 (الطرح)</td><td>1.5 د</td></tr>
+<tr><td>البيار (الطرح)</td><td>1 د</td></tr>
+<tr><td>GTA 5 (20 دقيقة)</td><td>1 د</td></tr>
+<tr><td>GTA 6 (20 دقيقة)</td><td>1.5 د</td></tr>
+<tr><td>GTA 6 (30 دقيقة)</td><td>2.5 د</td></tr>
+</table></div>
+<a href="tel:+21622371875">📞 كلّمنا</a>
+<a id="map" hidden>📍 وين تلقانا</a>
 <script>
 var URL_API = "https://script.google.com/macros/s/AKfycbxfitcLDwM3ILMOfR583_Aj1hO2js7ouLzhrfdyp8rSc7uy6gv1TOa925hnLW9M8IfwUg/exec";
+var URL_MAP = "";
+function el(id) { return document.getElementById(id); }
+if (URL_MAP) { el("map").href = URL_MAP; el("map").hidden = false; }
 
-function show(rows) {
-  document.getElementById("list").innerHTML = rows.map(function (x) {
+function show(d) {
+  var free = d.places.filter(function (x) { return x.free; }).length;
+  el("count").textContent = d.open ? "البلايص الفارغة: " + free + " من " + d.places.length : "🔒 المحل مسكّر توّا";
+  el("list").innerHTML = !d.open ? "" : d.places.map(function (x) {
     var icon = x.name.indexOf("Billard") === 0 ? "🎱" : "🎮";
     var state = x.free ? "متاحة" : "مش متاحة · " + (x.time ? "تفرغ تقريبا " + x.time : "قريب تفرغ");
-    return '<div class="card' + (x.free ? '' : ' busy') + '">' +
-      '<div class="name">' + icon + ' <bdi>' + x.name + '</bdi></div>' +
-      '<div class="state">' + state + '</div>' +
-      '<div class="wait">يستناو: ' + x.waiting + '</div></div>';
+    return '<div class="card' + (x.free ? '' : ' busy') + '">' + icon + ' <b><bdi>' + x.name +
+      '</bdi></b><div class="state">' + state + '</div>يستناو: ' + x.waiting + '</div>';
   }).join("");
-  document.getElementById("up").textContent = "آخر تحديث " +
+  el("up").textContent = "آخر تحديث " +
     new Date().toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
 }
 
 function load() {
-  fetch(URL_API)
-    .then(function (r) { return r.json(); })
-    .then(show)
-    .catch(function () {
-      document.getElementById("up").textContent = "ما نجّمناش نحدّثو، نعاودو بعد شوية";
-    });
+  fetch(URL_API).then(function (r) { return r.json(); }).then(show)
+    .catch(function () { el("up").textContent = "ما نجّمناش نحدّثو، نعاودو بعد شوية"; });
 }
-
 load();
 setInterval(load, 30000);
 </script>
