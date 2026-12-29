@@ -30,7 +30,7 @@ button:disabled{opacity:.5}
 <div id="msg"></div>
 <div id="wheel" hidden style="position:fixed;inset:0;z-index:5;background:#12063a;text-align:center;padding-top:60px">
 <div style="font-size:34px">▼</div>
-<div id="disc" style="width:260px;height:260px;margin:auto;border-radius:50%;border:6px solid #22d3ee;background:conic-gradient(#fde047 0 36deg,#7c3aed 36deg 72deg,#9f1239 72deg 108deg,#7c3aed 108deg 144deg,#9f1239 144deg 180deg,#7c3aed 180deg 216deg,#9f1239 216deg 252deg,#7c3aed 252deg 288deg,#9f1239 288deg 324deg,#7c3aed 324deg)"></div>
+<div id="disc" style="width:260px;height:260px;margin:auto;border-radius:50%;border:6px solid #22d3ee;background:conic-gradient(#fde047 0deg 30deg,#334155 30deg 60deg,#22d3ee 60deg 90deg,#334155 90deg 120deg,#f472b6 120deg 150deg,#334155 150deg 180deg,#4ade80 180deg 210deg,#334155 210deg 240deg,#fb923c 240deg 270deg,#334155 270deg 300deg,#c4b5fd 300deg 330deg,#334155 330deg 360deg)"></div>
 <h2 id="result"></h2>
 <button id="wclose" style="width:60%">سكّر</button>
 </div>
@@ -137,13 +137,23 @@ function fid(d){
     k.appendChild(a);box.appendChild(k);
   });
 }
+var W=["طرح بلاي","طرح بيار","طرحين بيار","طرحين بلاي","30 دقيقة GTA 5","20 دقيقة GTA 6"];
+(function(){
+  var disc=el("disc");disc.style.position="relative";
+  for(var i=0;i<12;i++){
+    var t=make("div",i%2?"حظ أوفر":W[i/2]);
+    t.style.cssText="position:absolute;left:50%;top:50%;width:96px;white-space:nowrap;text-align:center;font-weight:700;font-size:12px;line-height:20px;transform-origin:0 50%;color:"+(i%2?"#fff":"#12063a")+";transform:translateY(-50%) rotate("+(i*30+15-90)+"deg) translateX(28px)";
+    t.style.right="auto";disc.appendChild(t);
+  }
+})();
 function wheel(r){
-  var disc=el("disc"),k=r.win?0:1+Math.floor(Math.random()*9);
+  var disc=el("disc"),j=W.indexOf(r.prize);
+  var k=r.win&&j>=0?j*2:1+2*Math.floor(Math.random()*6);
   el("wheel").hidden=false;el("result").textContent="";
   disc.style.transition="none";disc.style.transform="rotate(0deg)";disc.offsetWidth;
   disc.style.transition="transform 4s cubic-bezier(.15,.7,.2,1)";
-  disc.style.transform="rotate("+(1800-(k*36+18))+"deg)";
-  setTimeout(function(){el("result").textContent=r.win?"🎉 ربحت: "+r.prize:"حظ المرة الجاية 🙂"},4100);
+  disc.style.transform="rotate("+(1800-(k*30+15))+"deg)";
+  setTimeout(function(){el("result").textContent=r.win?"🎉 ربحت: "+r.prize:"حظ أوفر 🙂"},4100);
 }
 el("wclose").onclick=function(){el("wheel").hidden=true};
 el("spin").onclick=function(){
