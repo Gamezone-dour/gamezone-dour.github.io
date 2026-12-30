@@ -46,6 +46,8 @@ OneSignalDeferred.push(async function(OneSignal){
 <div id="joy"><div id="knob"></div></div>
 <div id="panel" hidden>
 <button id="close">✖ رجوع</button>
+<p style="text-align:center;font-weight:700;color:#fde047">🕘 مفتوح من <bdi>9:30</bdi> الى <bdi>23:00</bdi></p>
+<p id="state" style="text-align:center;font-weight:700" hidden></p>
 <h3>🔔 الإشعارات</h3>
 <input id="tel" inputmode="numeric" maxlength="8" placeholder="نمرتك (8 أرقام)" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;border-radius:12px;border:0">
 <button id="notif" style="width:100%;margin-top:8px">🔔 فعّل الإشعارات</button>
@@ -162,6 +164,40 @@ PADS.forEach(function(a){
   g.fillStyle="#fff";g.textAlign="center";g.direction="rtl";g.font="bold 32px system-ui";g.fillText(a.n,128,52);
   var sp=new T.Sprite(new T.SpriteMaterial({map:k.t}));sp.scale.set(1.9,.6,1);sp.position.set(a.x,1.7,a.z);scene.add(sp);
 });
+
+/* opening hours sign at the entrance */
+(function(){
+  var k=canvasTex(512,128),g=k.g;
+  function draw(){
+    g.fillStyle="#1e1b4b";g.fillRect(0,0,512,128);
+    g.strokeStyle="#fde047";g.lineWidth=8;g.strokeRect(4,4,504,120);
+    g.textAlign="center";g.direction="rtl";
+    g.fillStyle="#fde047";g.font="bold 40px system-ui";g.fillText("مفتوح من 9:30 الى 23:00",256,78,480);
+    k.t.needsUpdate=true;
+  }
+  draw();
+  var sp=new T.Sprite(new T.SpriteMaterial({map:k.t}));sp.scale.set(2.8,.7,1);sp.position.set(0,2.3,7);scene.add(sp);
+
+  /* note under the sign when the owner closes early or opens outside the hours */
+  var n=canvasTex(512,96),q=n.g,note=new T.Sprite(new T.SpriteMaterial({map:n.t}));
+  note.scale.set(2.8,.525,1);note.position.set(0,1.65,7);note.visible=false;scene.add(note);
+  var shown="";
+  function check(){
+    if(!DATA)return;
+    var h=new Date().toLocaleTimeString("en-GB",{timeZone:"Africa/Tunis",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});
+    var inHours=h>="09:30"&&h<"23:00";
+    var text=inHours&&!DATA.open?"🔒 سكّرنا قبل الوقت":!inHours&&DATA.open?(h<"09:30"&&h>="05:00"?"🟢 حلّينا قبل الوقت":"🟢 مازلنا محلولين"):"";
+    if(text===shown)return;
+    shown=text;
+    var p=document.getElementById("state");p.textContent=text;p.hidden=!text;
+    note.visible=!!text;
+    if(!text)return;
+    q.fillStyle=DATA.open?"#14532d":"#7f1d1d";q.fillRect(0,0,512,96);
+    q.textAlign="center";q.direction="rtl";q.fillStyle="#fff";q.font="bold 42px system-ui";q.fillText(text,256,62,480);
+    n.t.needsUpdate=true;
+  }
+  check();setInterval(check,1000);
+})();
 
 /* stations, same order as POSTES */
 var S=[
